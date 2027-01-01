@@ -1,0 +1,24 @@
+---
+// 탭이 있는 맥 창. 탭을 누르면 같은 자리에서 다른 화면으로 바뀝니다(lib/tabs.js).
+// 스크립트가 꺼져 있으면 먼저 열린 탭만 보이고, 나머지 탭은 그림이나 상세 페이지로 가는 링크가 됩니다.
+import Cut from './Cut.astro';
+import Fig from './Fig.astro';
+import { BACK, inside, most, pic } from '../lib/site.js';
+// href는 그래프처럼 그림 파일이 없는 탭이 갈 곳, bars는 상세 페이지에 있는 막대그래프들입니다.
+// small은 휴대폰에서 먼저 열 탭입니다. 휴대폰에서는 작은 창을 빼고 이 창 하나만 보여 줍니다.
+const { id, label, tabs, href, bars = [], small, first, eager = false } = Astro.props;
+// first는 먼저 열 탭입니다. 적지 않으면 첫 번째 탭이 열립니다.
+const start = Math.max(0, tabs.findIndex((t) => t.name === first));
+// 상세 페이지의 글을 가리키는 설명과 색, 그래프 아래의 주석은 빼고 그래프만 씁니다.
+const chart = (name) => { const f = name && bars.find((b) => b.cap.startsWith(name)); return f && (f.charts ? { charts: f.charts, cap: f.cap } : f.cap === name ? { bars: f.bars, cap: f.cap } : { bars: { ...f.bars, on: undefined }, cap: name }); };
+const all = tabs.map((t, i) => ({ ...t, at: `${id}-${i + 1}`, to: t.pics ? pic(t.pics[0].pic).src : `${href}#${t.to ?? 'end'}`, kind: t.pics ? inside(t.pics[0].pic, t.pics[0].view) : 'graph', chart: chart(t.bars) }));
+---
+<div class="mac" data-window data-first={start || undefined} data-small={small}>
+  <div class="bar"><span class="lights" aria-hidden="true"><i /><i /><i /></span>
+    <div class="strip" aria-label={`${label} 화면`}>{all.map((t, i) => <a class:list={{ on: i === start }} id={`${t.at}-tab`} data-for={t.at} href={t.to}>{t.name}</a>)}</div>
+  </div>
+  <div class="glass">{all.map((t, i) => <div class:list={['pane', t.kind]} id={t.at} hidden={i !== start} style={t.pics && BACK[t.pics[0].pic] && `background:${BACK[t.pics[0].pic]}`}>
+    {t.pics?.map((p) => <a class="zoom" href={pic(p.pic).src} style={most(p.pic, undefined, p.view)}>{p.view ? <Cut name={p.pic} view={p.view} alt={p.alt} /> : <img src={pic(p.pic).src} width={pic(p.pic).width} height={pic(p.pic).height} alt={p.alt} loading={eager && i === start ? 'eager' : 'lazy'} decoding="async" />}</a>)}
+    {t.chart && <Fig fig={t.chart} />}
+  </div>)}</div>
+</div>

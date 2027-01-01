@@ -1,0 +1,11 @@
+---
+// 결과 아래의 작은 맥 창. 누르면 옆의 큰 창이 같은 화면으로 바뀝니다. 그림을 적지 않으면 그 탭의 막대그래프를 보여 줍니다.
+import Cut from './Cut.astro';
+import Fig from './Fig.astro';
+import { BACK } from '../lib/site.js';
+const { proof: { tab, pics }, chart, alt, href } = Astro.props, back = pics && BACK[pics[0].pic];
+---
+<a class="mac mini" data-show={tab} href={href} aria-label={`${tab} 크게 보기`}>
+  <span class="bar"><span class="lights"><i /><i /><i /></span><b><span>{tab}</span></b></span>
+  <span class:list={['glass', { bars: chart }]} style={back && `background:${back}`}>{pics ? pics.map((p, i) => <Cut name={p.pic} view={p.view} alt={i ? '' : alt} />) : <Fig fig={{ bars: chart.bars }} />}</span>
+</a>

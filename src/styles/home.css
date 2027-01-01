@@ -1,0 +1,151 @@
+/* 메인. 왼쪽 한 칸은 글, 오른쪽 두 칸은 맥 창입니다. 첫 화면, 프로젝트, 실습이 모두 같은 자리를 씁니다. */
+.home>:is(section,.two){margin-top:var(--space)}
+.home :is(section,.two>section){scroll-margin-top:calc(var(--head) + 40px)}
+.home section>h2{margin-bottom:28px}
+.project{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--gap)}
+
+/* 첫 화면: 이름과 연락처, 그 아래에 프로젝트 다섯 개를 같은 크기로 놓습니다. */
+.home>.hero{margin-top:16px}
+.night{--ink:#f4f4f6;--accent:#9bdcb1;position:relative;display:flex;align-items:center;height:clamp(240px,27vw,320px);overflow:hidden;border-radius:16px;background:#1b1a1d}
+.hello{position:relative;z-index:1;width:45%;padding-left:4.2%;box-sizing:border-box}
+.hello h1{color:var(--ink)}
+.hello .who{margin-top:26px}
+.dust{position:absolute;right:8%;bottom:0;width:auto;height:67%}
+:root[data-dark="on"] .night::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none}
+.who>div{display:grid;grid-template-columns:64px minmax(0,1fr)}
+.who dt{color:var(--accent);font-weight:600}
+.who dd{color:var(--ink);font-weight:500}
+.who a{transition:color .15s}
+.who a:hover{color:var(--accent)}
+.shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:0 20px;width:100%;margin-top:28px}
+.shelf :is(li,a){display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start}
+.shelf h2{margin:14px 0 0;font-size:var(--f5);font-weight:600;line-height:1.5;letter-spacing:-.02em;transition:color .15s}
+.shelf p{font-size:var(--f6)}
+.shelf .what{margin-top:4px;color:var(--text);line-height:1.6}
+.shelf .when{margin-top:8px}
+.face{display:block;overflow:hidden;border-radius:var(--r);background:#fff;box-shadow:var(--card);transition:box-shadow .25s,transform .25s}
+.shelf a:hover .face{box-shadow:var(--mac-up);transform:translateY(-3px)}
+.shelf a:hover h2{color:var(--accent)}
+
+/* 학력과 자격증, 대외활동과 기술 스택은 나란히 둡니다. */
+.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--gap)}
+.two>section{display:grid;grid-template-rows:auto 1fr}
+.two>section:last-child{grid-column:2 / 4}
+.two.first>section:first-child{grid-column:1 / 3}
+.two.first>section:last-child{grid-column:3}
+/* 대외활동과 기술 스택은 위의 논문 두 편과 특허에 줄을 맞춥니다. */
+.two.last{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.86fr)}
+.school .when{margin-top:2px}
+.school .k{margin:22px 0 10px}
+.certs{display:grid;align-content:space-between;gap:12px}
+.certs li{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.certs h3{font-size:var(--f5);font-weight:600}
+.certs p{white-space:nowrap}
+.years{display:grid;gap:20px;align-content:start}
+.years li{display:grid;grid-template-columns:56px minmax(0,1fr)}
+.years .k{font-size:var(--f5);line-height:1.6}
+.years h3{font-size:var(--f4)}
+.skills{columns:2;column-gap:var(--gap);margin-bottom:-24px}
+.skills>div{break-inside:avoid;padding-bottom:24px}
+.skills dt{margin-bottom:8px}
+
+/* 논문·특허 */
+.papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--gap)}
+.papers article{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-content:start}
+.papers .paper{box-sizing:border-box;width:100%;aspect-ratio:1240 / 1753;margin-bottom:24px}
+.papers h3{margin:4px 0 6px;font-size:var(--f4);line-height:1.5}
+.papers .ways{align-content:start;padding-top:14px}
+/* 줄이 바뀌면 맨 앞에 온 가운뎃점은 가립니다. */
+.bits{display:flex;flex-wrap:wrap;margin-left:-16px;clip-path:inset(0 0 0 16px)}
+.bits li{position:relative;padding-left:16px}
+.bits li::before{content:'·';position:absolute;left:6px}
+
+/* 프로젝트: 왼쪽에 제목과 결과, 오른쪽에 창. 작은 창과 큰 창은 아래 끝을 맞춥니다. 그 아래 한 줄에 링크, 역할, 기술을 둡니다. */
+.project{row-gap:32px}
+.project header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;grid-column:1 / -1}
+.left,.right{display:grid;grid-template-rows:subgrid;grid-row:2 / 4;gap:inherit}
+.right{grid-template-columns:subgrid;grid-column:2 / 4}
+.right .mac{display:flex;flex-direction:column;grid-column:1 / 3}
+.right .glass{flex:1 0 auto}
+.project+.project{margin-top:var(--space)}
+.left .say{display:flex;flex-direction:column}
+.left .ways{align-self:start;margin-top:-3px}
+.project .line{flex-basis:100%}
+.project h3 a{transition:color .15s}
+.project h3 a:hover{color:var(--accent)}
+.project .k{margin-bottom:6px}
+.got a{transition:color .15s}
+.got a:is(:hover,.on){color:var(--accent)}
+
+/* 결과 아래의 작은 창. 큰 창과 아래 끝이 맞도록 남는 자리는 글과 작은 창 사이에 둡니다. */
+.got{margin-bottom:16px}
+.got li:first-child a{padding-top:0}
+.mini{margin-top:auto;transition:box-shadow .25s}
+.mini .bar{height:32px;padding:0 12px}
+.mini .glass{display:grid;align-content:safe center;aspect-ratio:1.14}
+/* 막대그래프가 든 작은 창은 그래프 높이에 맞춥니다. */
+.mini .glass.bars{aspect-ratio:auto;padding:16px 18px}
+.mini .over{margin-bottom:14px;font-size:var(--f5)}
+.mini .chart dl{gap:14px}
+.mini .chart dl>div{grid-template-columns:minmax(0,1fr);gap:2px}
+.mini .chart dt{font-size:var(--f6)}
+.mini:hover{box-shadow:var(--mac-up)}
+
+/* 실습 */
+
+/* 좁은 노트북 창: 결과가 세 줄이 되어도 두 창의 아래 끝이 맞도록 작은 창을 낮춥니다. */
+@media (max-width:1000px) and (min-width:701px){
+  .shelf{gap:0 14px}
+  .mini .glass{aspect-ratio:1.3}
+  .mini .chart dl{gap:10px}
+  .mini .chart dl>div{grid-template-columns:92px minmax(0,1fr)}
+  .two.first{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two.first>section:nth-child(n){grid-column:auto}
+}
+/* 창이 좁아 비교표가 큰 창보다 길어지면, 큰 창을 늘이지 않고 역할과 기술을 창 바로 아래에 둡니다. */
+@media (max-width:1190px) and (min-width:701px){
+  .project:has(.versus) :is(.left,.right){grid-template-rows:none;align-content:start}
+  .project:has(.versus) .right .glass{flex:0 0 auto}
+}
+/* 노트북의 좁은 창: 결과 표가 들어가도록 왼쪽 칸의 너비를 지킵니다. */
+@media (max-width:1100px) and (min-width:961px){
+  .project{grid-template-columns:320px repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px) and (min-width:701px){
+  .project{grid-template-columns:236px repeat(2,minmax(0,1fr))}
+  .years li{grid-template-columns:minmax(0,1fr)}
+  .mini .bar b{inset:0 10px 0 62px}
+  .shelf{gap:0 12px}
+  .shelf h2{font-size:var(--f6)}
+}
+/* 휴대폰: 프로젝트 다섯 개를 옆으로 밀어 봅니다. */
+@media (max-width:700px){
+  .shelf{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:196px;width:calc(100% + 2 * var(--edge));box-sizing:border-box;margin:20px calc(-1 * var(--edge)) 0;padding:4px var(--edge) 20px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--edge);scrollbar-width:none}
+  .shelf li{scroll-snap-align:start}
+}
+/* 휴대폰: 한 칸. 제목, 결과, 창, 역할, 기술, 링크 순서로 놓습니다. */
+@media (max-width:700px){
+  .project,.two:nth-child(n){grid-template-columns:minmax(0,1fr)}
+  .right .mac,.two>section:nth-child(n):nth-child(n){grid-column:1}
+  .home>.hero{margin-top:0}
+  .night{display:block;height:auto;margin:0 calc(-1 * var(--edge));border-radius:0}
+  .hello{width:auto;padding:32px var(--edge) 0}
+  .dust{position:static;display:block;height:150px;margin:8px auto 0}
+  .shelf{margin-top:20px}
+  .home section>h2{margin-bottom:20px}
+  .two{row-gap:var(--space)}
+  .certs h3,.certs p{line-height:1.7}
+  .skills{columns:1}
+  .papers{grid-template-columns:minmax(0,1fr);row-gap:32px}
+  .papers article{grid-template:none / 116px minmax(0,1fr);grid-row:auto;gap:0 20px}
+  .papers .paper{grid-row:1 / 5;margin:0}
+  .papers h3{margin-top:2px}
+  .project{row-gap:24px}
+  .left,.right{display:contents}
+  .mini{display:none}
+  .got{margin-bottom:0}
+  .left .ways{order:1}
+  /* 웹 화면은 오른쪽 목록을 빼고 그래프가 있는 자리까지만 크게 보여 줍니다. */
+  #ai-agent-1 :is(.zoom,img){height:100%}
+  #ai-agent-1 img{object-fit:cover;object-position:0 0}
+}

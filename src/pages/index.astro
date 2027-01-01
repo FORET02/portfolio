@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import Cut from '../ui/Cut.astro';
+import Icon from '../ui/Icon.astro';
+import Proof from '../ui/Proof.astro';
+import Sheet from '../ui/Sheet.astro';
+import Versus from '../ui/Versus.astro';
+import Window from '../ui/Window.astro';
+import '../styles/home.css';
+import { BACK, BASE, REPO, apart, charts, list, me, pic, tie, heads } from '../lib/site.js';
+const projects = await list(), my = await me();
+const [edu, cert, papers, activity, skills] = ['edu', 'cert', 'papers', 'activity', 'skills'].map((id) => my.sections.find((s) => s.id === id));
+// 가운뎃점에서 줄이 갈라지지 않게 보이지 않는 이음 글자를 붙입니다.
+const join = (s) => s.replace(/·/g, '\u2060·\u2060');
+const out = (url) => (url.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+const roles = (d) => d.about.find((a) => a.k === '역할')?.list ?? [];
+const chart = (d) => d.proof && charts(d).find((f) => f.cap === d.proof.tab || f.cap.startsWith(d.tabs.find((t) => t.name === d.proof.tab).bars));
+const alt = (d) => d.proof && d.tabs.find((t) => t.name === d.proof.tab).pics?.[0].alt;
+---
+<Base title="FORET 포트폴리오" description={my.about}>
+  <main class="home">
+    <section class="wrap hero" aria-label="소개">
+      <div class="night">
+      <div class="hello">
+        <h1>{my.name}</h1>
+      <dl class="who">
+        <div><dt>이메일</dt><dd><a href={`mailto:${my.email}`}>{my.email}</a></dd></div>
+        <div><dt>GitHub</dt><dd><a href={`https://github.com/${my.github}`} target="_blank" rel="noopener noreferrer">github.com/{my.github}</a></dd></div>
+        <div><dt>블로그</dt><dd><a href={my.blog}>FORET 로그</a></dd></div>
+      </dl>
+      </div>
+      <img class="dust" src={pic('dust').src} width={pic('dust').width} height={pic('dust').height} alt="초록색 우주먼지 캐릭터" decoding="async" fetchpriority="high" />
+      </div>
+      <ul class="shelf" aria-label="프로젝트 바로 가기">{projects.map(({ id, data: d }) => <li><a href={`${BASE}${id}/`}>
+        <span class="face" style={BACK[d.face.pic] && `background:${BACK[d.face.pic]}`}><Cut name={d.face.pic} view={d.face.view} eager /></span>
+        <h2>{join(d.short)}</h2><p class="what">{tie(d.card)}</p><p class="when">{d.period}</p>
+      </a></li>)}</ul>
+    </section>
+
+    <div class="wrap two first">
+      <section id={edu.id}>
+        <h2>{edu.name}</h2>
+        {edu.rows.map((r) => { const [label, courses] = r.note.split(': '); return <div class="box school">
+          <h3>{r.what}</h3>
+          <p class="when">{r.when} · {r.where}</p>
+          <p class="k">{label}</p>
+          <ul class="tech">{courses.split(', ').map((c) => <li>{c}</li>)}</ul>
+        </div>; })}
+      </section>
+      <section id={cert.id}>
+        <h2>{cert.name}</h2>
+        <ul class="box certs">{cert.rows.map((r) => <li><h3>{r.what}</h3><p class="when">{r.when}</p></li>)}</ul>
+      </section>
+    </div>
+
+    <section class="wrap" id={papers.id}>
+      <h2>{papers.name}</h2>
+      <div class="papers">{papers.rows.map((r) => { const { kind, rest } = apart(r.note); return <article>
+        <Sheet pics={r.pics} />
+        <p class="k">{kind}</p>
+        <div><h3>{tie(r.what)}</h3>
+        <ul class="when bits">{[r.when, ...rest].map((t) => <li>{tie(t).replace(' No.', '\u00a0No.')}</li>)}</ul></div>
+        <p class="ways"><a class="go" href={`${BASE}${r.project}/`} aria-label={`${r.what} 관련 프로젝트 보기`}>관련 프로젝트 보기<Icon name="right" /></a>{r.link && <a href={r.link.url} {...out(r.link.url)}>{r.link.name}</a>}</p>
+      </article>; })}</div>
+    </section>
+
+    <div class="wrap two last">
+      <section id={activity.id}>
+        <h2>{activity.name}</h2>
+        <ul class="years">{activity.rows.map((r) => <li><p class="k">{r.when}</p><div><h3>{r.what}</h3><p class="when">{r.where}</p></div></li>)}</ul>
+      </section>
+      <section id={skills.id}>
+        <h2>{skills.name}</h2>
+        <dl class="skills">{skills.rows.map((r) => <div><dt class="k">{r.when}</dt><dd><ul class="tech">{r.tags.map((t) => <li>{t}</li>)}</ul></dd></div>)}</dl>
+      </section>
+    </div>
+
+    <section class="wrap" id="projects">
+      <h2>프로젝트</h2>
+      {projects.map(({ id, data: d }) => { const href = `${BASE}${id}/`; return <article class="project">
+        <header><h3><a href={href}>{tie(d.title)}</a></h3><p class="when">{d.period}</p><p class="line">{tie(d.line)}</p></header>
+        <div class="left">
+          <div class="say">
+            <h4 class="k">결과</h4>
+            {d.versus && <Versus versus={d.versus} href={href} />}
+            <ul class="got">{d.result.map((t, i) => <Fragment>{heads(d)[i] && <li class="of">{heads(d)[i]}</li>}<li>{d.seen[i].startsWith('http') ? <a href={d.seen[i]} {...out(d.seen[i])}>{tie(t)}</a> : <a data-show={d.seen[i]} href={`${href}#end`}>{tie(t)}</a>}</li></Fragment>)}</ul>
+            {d.proof && <Proof proof={d.proof} chart={!d.proof.pics && chart(d)} alt={alt(d)} href={`${href}#end`} />}
+          </div>
+          <p class="ways"><a class="go" href={href}>자세히 보기<Icon name="right" /></a>{d.links.map((l) => <a href={l.url} {...out(l.url)}>{l.name}</a>)}</p>
+        </div>
+        <div class="right">
+          <Window id={id} label={d.short} tabs={d.tabs} href={href} bars={charts(d)} small={d.cases.length ? undefined : d.proof?.tab} />
+          <div><h4 class="k">역할</h4><ul class="dots">{roles(d).map((t) => <li>{tie(t)}</li>)}</ul></div>
+          <div><h4 class="k">기술</h4><ul class="tech">{d.tech.map((t) => <li>{t}</li>)}</ul></div>
+        </div>
+      </article>; })}
+    </section>
+  </main>
+</Base>
+<script>import '../lib/tabs.js';</script>
