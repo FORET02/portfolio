@@ -1,0 +1,65 @@
+name: 박도은
+# 검색 결과와 링크 미리보기에만 나오는 설명입니다. 화면에는 보이지 않습니다.
+about: 학력, 자격증, 논문·특허, 대외활동, 프로젝트를 정리한 FORET 포트폴리오입니다.
+email: doeun1101@gmail.com
+github: FORET02
+blog: https://foret02.github.io/BL0G/
+
+# 메인에 이 순서대로 나옵니다. 프로젝트는 맨 뒤에 붙습니다.
+sections:
+  - id: edu
+    name: 학력
+    rows:
+      - when: 2021.03 ~ 2026.08
+        what: 덕성여자대학교(서울) 사이버보안전공 학사
+        where: 졸업
+        note: '주요 이수과목: 네트워크, 운영체제, 컴퓨터구조, 데이터베이스, 시스템보안, 웹보안, 보안관제, 디지털포렌식, Python, 딥러닝'
+
+  - id: cert
+    name: 자격증
+    rows:
+      - { when: '2026.06', what: SQLD }
+      - { when: '2025.12', what: 정보처리기사 }
+      - { when: '2025.07', what: AWS Cloud Practitioner }
+      - { when: '2025.03', what: 리눅스마스터 2급 }
+
+  - id: papers
+    name: 논문·특허
+    rows:
+      - when: 2026 채택
+        what: 'Tracing What AI Agents Did: Provenance Graphs from Disk Artifacts'
+        note: 논문, ICAIIC 2027, 공동 제1저자
+        project: ai-agent
+        pics: [{ pic: paper-icaiic, alt: ICAIIC 2027 논문의 첫 장 }]
+      - when: 2026 게재
+        what: STT 공격에 강인한 한국어 난독화 음성 CAPTCHA 설계 및 구현
+        note: 논문, 융합보안논문지 Vol.26 No.1, 제1저자
+        project: stt-captcha
+        pics: [{ pic: paper-captcha, alt: 융합보안논문지에 실린 논문의 첫 장 }]
+        link: { name: 논문 원문, url: 'https://doi.org/10.33778/kcsa.2026.26.1.063' }
+      - when: 2026 등록
+        what: 비동기 입출력 및 머신러닝 모델 기반 보안 위협 감지 시스템 및 방법
+        note: 특허, 제10-2996906호
+        project: ml-waf
+        pics: [{ pic: paper-patent, alt: 특허 제10-2996906호 특허증 }]
+        link: { name: 특허 정보, url: 'https://patents.google.com/patent/KR102996906B1/ko' }
+
+  - id: activity
+    name: 대외활동
+    rows:
+      - { when: '2026', what: BoB, where: 한국인터넷진흥원 }
+      - { when: '2025', what: 화이트햇스쿨, where: 한국정보기술연구원 }
+      - { when: '2024', what: 'K-Shield Jr 침해사고 분석 및 대응 과정', where: 한국인터넷진흥원 }
+      - { when: '2023', what: S-개발자, where: 한국정보보호산업협회 }
+
+  - id: skills
+    name: 기술 스택
+    rows:
+      - { when: 언어, tags: [Python, Lua, SQL] }
+      - { when: 클라우드, tags: [AWS WAF, CloudTrail, EventBridge, Config, IAM, Lambda, Step Functions, API Gateway, SNS, S3, EC2, SageMaker, Terraform] }
+      - { when: 보안 관제, tags: [SIEM(Sumo Logic)] }
+      - { when: 포렌식·분석, tags: [Wireshark, TSK, FTK Imager] }
+      - { when: 데이터베이스, tags: [Neo4j, MySQL] }
+      - { when: AI·음성, tags: [LLM, MCP, Codex, Claude Code, Google STT, Google TTS, Whisper] }
+      - { when: 서버·실습 환경, tags: [Linux, Docker, Nginx(OpenResty), Flask, VMware, ICSim] }
+      - { when: 문서화, tags: [GitHub, GitBook] }
