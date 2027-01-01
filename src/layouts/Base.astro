@@ -1,0 +1,61 @@
+---
+import '@fontsource-variable/jetbrains-mono/index.css';
+import '../styles/base.css';
+import Icon from '../ui/Icon.astro';
+import font from '../assets/fonts/PretendardVariable.woff2?url';
+import { BASE, me } from '../lib/site.js';
+const { title, description, hidden = false, crumb } = Astro.props;
+const my = await me(), home = Astro.url.pathname.replace(/\/?$/, '/') === BASE;
+// 메뉴는 메인에 나오는 순서 그대로입니다. 기술 스택만 짧게 적습니다.
+const menu = [...my.sections.map((s) => [s.id, s.name.replace(' 스택', '')]), ['projects', '프로젝트']];
+const here = new URL(Astro.url.pathname, Astro.site).href;
+// 이 사이트 안에 있는 스크립트만 실행합니다. 블로그와 같은 주소를 쓰므로 바깥 스크립트는 넣지 않습니다.
+const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'${import.meta.env.DEV ? ' ws:' : ''}; base-uri 'none'; form-action 'none'; object-src 'none'`;
+---
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content={csp} />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="referrer" content="no-referrer" />
+{hidden && <meta name="robots" content="noindex" />}
+<title>{title}</title>
+<meta name="description" content={description} />
+{!hidden && <link rel="canonical" href={here} />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="FORET 포트폴리오" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={here} />
+<meta property="og:image" content={new URL(BASE + 'icon-192.png', Astro.site).href} />
+<link rel="preload" as="font" type="font/woff2" crossorigin href={font} />
+<link rel="icon" type="image/png" sizes="32x32" href={BASE + 'icon-32.png?v=2'} />
+<link rel="icon" type="image/png" sizes="192x192" href={BASE + 'icon-192.png?v=2'} />
+<link rel="apple-touch-icon" href={BASE + 'icon-180.png?v=2'} />
+<script is:inline src={BASE + 'dark.js'}></script>
+</head>
+<body id="top">
+<div class="page">
+  <header class:list={['head', { sub: crumb }]}><div class="wrap">
+    <a class="name" href={BASE}>{my.name}</a>
+    <nav class="tabs" aria-label="메뉴">
+      {menu.map(([id, name]) => <a href={`${home ? '' : BASE}#${id}`} aria-current={crumb && id === 'projects' ? 'true' : undefined}>{name}</a>)}
+    </nav>
+    <button type="button" class="moon" id="moon" aria-label="밝은 화면과 어두운 화면 바꾸기"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5a.6.6 0 0 0-.8-.7 9.7 9.7 0 1 0 12.2 12.2.6.6 0 0 0-.7-.8z" /></svg></button>
+  </div></header>
+  <slot />
+  <footer class="foot"><div class="wrap">
+    <p class="who"><b>{my.name}</b></p>
+    <ul>
+      <li><a href={`mailto:${my.email}`}>{my.email}</a></li>
+      <li><a href={`https://github.com/${my.github}`} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href={my.blog}>FORET 로그</a></li>
+      <li class="up"><a href="#top"><Icon name="up" />맨 위로</a></li>
+    </ul>
+  </div></footer>
+</div>
+<dialog id="zoom" aria-label="그림 크게 보기"><button type="button">닫기</button><img alt="" /></dialog>
+<script>import '../lib/page.js';</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+---
+// 항목 이름과 설명. 이름은 늘 설명 위에 작게 둡니다.
+import { rich } from '../lib/site.js';
+const { parts, cols = false } = Astro.props;
+---
+<dl class:list={['parts', { cols }]} style={cols ? `--n:${parts.length}` : undefined}>{parts.map((p) => <div>
+  <dt>{p.k}</dt>
+  <dd>{p.v && <p set:html={rich(p.v)} />}{p.list && <ul class="dots">{p.list.map((t) => <li set:html={rich(t)} />)}</ul>}</dd>
+</div>)}</dl>

@@ -1,0 +1,6 @@
+---
+// 그림에서 필요한 부분만 잘라 보여 줍니다. view는 왼쪽 위 자리, 너비, 높이입니다. 높이를 빼면 그림 끝까지 보여 줍니다.
+import { pic } from '../lib/site.js';
+const { name, alt = '', view: [x, y, w, h], eager = false } = Astro.props, p = pic(name);
+---
+<span class="cut" style={`aspect-ratio:${w}/${h ?? p.height - y}`}><img src={p.src} width={p.width} height={p.height} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" style={`width:${(p.width / w) * 100}%;margin:${(-y / w) * 100}% 0 0 ${(-x / w) * 100}%`} /></span>
