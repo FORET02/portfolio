@@ -1,0 +1,7 @@
+---
+// 실제 코드. 사이트를 만들 때 색을 미리 칠해 두므로 브라우저에서 따로 실행하는 것이 없습니다. mark는 강조할 줄 번호입니다.
+import { Code } from 'astro:components';
+const { text, lang = 'text', mark = [], name } = Astro.props;
+const paint = { line(node, n) { if (mark.includes(n)) this.addClassToHast(node, 'on'); }, pre(node) { node.properties.tabindex = '-1'; } };
+---
+<div class="code" tabindex="0" role="region" aria-label={`${name} 코드`}><Code code={text.replace(/\n+$/, '')} lang={lang} themes={{ light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }} defaultColor={false} transformers={[paint]} /></div>

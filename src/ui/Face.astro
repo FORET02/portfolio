@@ -1,0 +1,9 @@
+---
+// 프로젝트를 대표하는 화면 한 장. 메인의 창에서 첫 번째 탭과 같은 모습입니다.
+import { BACK, inside, most, pic } from '../lib/site.js';
+const { data: { tabs: [{ name, pics: [shot] }] } } = Astro.props, p = pic(shot.pic);
+---
+<span class="mac still">
+  <span class="bar" aria-hidden="true"><span class="lights"><i /><i /><i /></span><b><span>{name}</span></b></span>
+  <span class="glass"><span class:list={['pane', inside(shot.pic)]} style={BACK[shot.pic] && `background:${BACK[shot.pic]}`}><span class="zoom" style={most(shot.pic)}><img src={p.src} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" /></span></span></span>
+</span>

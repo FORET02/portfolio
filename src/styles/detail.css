@@ -1,0 +1,119 @@
+/* 상세 페이지. 메인과 같은 세 칸을 씁니다. 글은 왼쪽 한 칸, 그림은 오른쪽 두 칸, 남는 큰 그림은 화면 너비입니다. */
+.sum,.row,.lead,.next,.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--gap);align-items:start}
+
+/* 제목과 요약, 대표 그림 */
+.intro{padding-top:32px}
+.back{margin-bottom:20px;font-weight:500}
+.back a{display:inline-flex;align-items:center;gap:4px;margin-left:-3px;transition:color .15s}
+.back a:hover{color:var(--accent)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:12px}
+.sum{margin-top:32px}
+.sum .k{margin-bottom:6px}
+.cover{margin-top:40px}
+
+/* 목차 */
+.toc{position:sticky;top:var(--head);z-index:4;margin-top:72px;background:var(--bg);border-block:1px solid var(--line)}
+.toc .wrap{display:flex;gap:30px;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;font-weight:500;line-height:52px;transition:color .15s}
+.toc :is(a:hover,a[aria-current]){color:var(--accent)}
+.toc a[aria-current]{font-weight:600}
+.toc a:focus-visible{outline-offset:-4px}
+
+.body{--stick:calc(var(--head) + 54px)}
+.body>section{margin-top:var(--space);scroll-margin-top:calc(var(--stick) + 40px)}
+.body>section:first-child{margin-top:72px}
+.body h2{margin-bottom:28px}
+.why>:first-child{grid-column:1 / 3}
+.parts{display:grid;gap:20px}
+.parts dt{margin-bottom:4px}
+.parts.cols{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:24px var(--gap)}
+
+/* 활동 내용 */
+.lead{margin-bottom:28px}
+.lead:has(.index){margin-bottom:64px}
+.lead h2{margin:0}
+.index{grid-column:2 / 4;display:grid;grid-template-rows:repeat(var(--rows),auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px var(--gap);padding-top:4px;color:var(--ink);font-weight:500}
+.index a{text-decoration:underline;text-decoration-color:var(--off);text-decoration-thickness:1px;text-underline-offset:5px;transition:color .15s,text-decoration-color .15s}
+.index a:hover{color:var(--accent);text-decoration-color:currentColor}
+.item,#end{display:grid;gap:36px}
+.item{scroll-margin-top:calc(var(--stick) + 32px)}
+.item+.item{margin-top:96px}
+.item h3{margin-bottom:20px}
+.item h3+.when{margin:-14px 0 20px}
+.item>h3,#end h2{margin-bottom:-8px}
+.say>.ways{margin-top:20px}
+.item>.ways{margin-top:-14px}
+.row>.deck{grid-column:2 / 4}
+/* 글이 창보다 길면, 읽는 동안 창이 옆에 머무릅니다. */
+@media (min-width:701px) and (min-height:640px){.row>.deck{position:sticky;top:calc(var(--stick) + 24px)}}
+
+/* 창 하나. 항목마다 같은 자리, 같은 너비입니다. */
+.deck{min-width:0;margin:0;container-type:inline-size}
+.deck .bar:not(:has(.strip)){height:40px}
+.deck .mac .bar+.glass:has(>.pane){aspect-ratio:auto;height:max(100cqw / var(--ratio),var(--least,0px))}
+/* 그래프만 든 창은 잘리지 않게 높이를 내용에 맞춥니다. */
+.deck:not(:has(.pane:not(.graph))) .mac .bar+.glass:has(>.pane){display:grid;height:auto;min-height:calc(100cqw / var(--ratio));container-type:normal}
+.deck:not(:has(.pane:not(.graph))) .pane{position:static}
+.deck .chart:not(.many,.trio) dl{gap:18px}
+.pane.fit{display:grid;align-content:safe center;justify-items:center}
+.fit .zoom{--high:100cqh;width:min(var(--most),100%,var(--high) * var(--shape))}
+.fit:has([style*="--most"]).two .zoom{--high:50cqh}
+.pane.stand{display:grid;place-items:center;background:var(--desk)}
+.stand .zoom{width:calc((100cqh - 44px) * var(--shape));box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 6px 18px rgba(18,24,38,.12)}
+.deck .leaf .zoom{margin-bottom:0}
+.pane.text{display:grid;background:var(--chip)}
+.still .pane.text{overflow:auto}
+.text .code{height:100%;min-height:0;box-sizing:border-box}
+.deck .graph .keys{position:static;margin-bottom:12px}
+/* 설명은 탭마다 다르고, 탭을 바꿔도 아래 글이 움직이지 않게 모두 같은 자리에 겹쳐 둡니다. */
+.caps{display:grid;margin-top:16px;color:var(--sub);line-height:1.6}
+.caps>span{grid-area:1 / 1;visibility:hidden}
+.caps>.on{visibility:visible}
+.caps small{display:block;font-size:var(--f6)}
+
+/* 시나리오: 접히는 줄 */
+
+/* 다음 프로젝트. 메인과 같은 자리에 창을 둡니다. */
+.next{margin-top:var(--space);align-items:center}
+.next .say{display:grid;justify-items:start;gap:6px}
+.next h3{transition:color .15s}
+.next:hover h3{color:var(--accent)}
+.next .go{margin-top:12px}
+.next .mac{grid-column:2 / 4;transition:box-shadow .25s}
+.next:hover .mac{box-shadow:var(--mac-up)}
+
+@media (max-width:1000px){
+}
+@media (min-width:701px) and (max-width:1000px){
+  .deck .strip a{padding-inline:6px;font-size:13px}
+  /* 글 칸을 조금 넓혀 글과 창의 높이를 맞춥니다. */
+  .row,.lead,.next{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  :is(.row>.deck,.index,.next .mac){grid-column:2}
+  .parts.cols[style*=":4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart.long dl>div{grid-template-columns:300px minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .deck .strip a{padding-inline:5px;font-size:12.5px;letter-spacing:-.02em}
+  .sum,.row,.lead,.next,.why,.parts.cols{grid-template-columns:minmax(0,1fr);row-gap:24px}
+  :is(.why>:first-child,.index,.row>.deck,.next .mac){grid-column:1}
+  .intro{padding-top:20px}
+  .sum{row-gap:18px;margin-top:24px}
+  .cover{margin-top:32px}
+  .toc{top:0;margin-top:48px}
+  .toc .wrap{gap:20px}
+  .toc a{line-height:48px}
+  .body{--stick:50px}
+  .body>section:first-child{margin-top:48px}
+  .body h2{margin-bottom:20px}
+  .lead{margin-bottom:20px}
+  .lead:has(.index){margin-bottom:44px}
+  .index{grid-auto-flow:row;grid-template-rows:none;gap:6px}
+  .item+.item{margin-top:72px}
+  .item,#end{gap:28px}
+}
+/* 아주 좁은 휴대폰: 표가 옆으로 넘치지 않게 첫 칸의 이름도 줄을 바꿉니다. */
+@media (max-width:379px){
+  :is(th,td){padding:10px 3px}
+  tbody th{white-space:normal}
+  td code{font-size:11.5px}
+}

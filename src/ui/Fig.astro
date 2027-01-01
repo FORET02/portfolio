@@ -1,0 +1,23 @@
+---
+// 창 안에 놓는 그래프 한 개: 막대(bars), 막대 묶음(charts)
+import { tie } from '../lib/site.js';
+const { fig } = Astro.props;
+const two = fig.bars && fig.bars.keys.length > 1;
+---
+<figure class="fig">
+  {fig.cap && <figcaption class="over">{tie(fig.cap)}</figcaption>}
+  {fig.bars && <div class:list={['chart', { pair: two, long: fig.bars.rows.some(([name]) => name.length > 18), many: fig.bars.rows.length > 8 }]}>
+    {two && <p class="keys">{fig.bars.keys.map((k, i) => <span><i class={i ? 'b' : 'a'} />{k}</span>)}</p>}
+    <dl>{fig.bars.rows.map(([name, ...v]) => <div class:list={{ on: !fig.bars.on || fig.bars.on.includes(name) }}>
+      <dt>{name}</dt>
+      <dd>{v.map((n, i) => <span class={two && !i ? 'a' : 'b'}>{two && <span class="sr">{fig.bars.keys[i]} </span>}<i style={`--v:${n / fig.bars.max}`} /><em>{two ? n.toFixed(1) : n.toLocaleString('en')}{fig.bars.unit}</em></span>)}</dd>
+    </div>)}</dl>
+  </div>}
+  {fig.charts && <div class="chart pair trio">
+    <p class="keys">{fig.charts.keys.map((k, i) => <span><i class={i ? 'b' : 'a'} />{k}</span>)}</p>
+    <div class="sets">{fig.charts.sets.map((s) => <div>
+      <p class="set">{s.name}</p>
+      <dl>{s.rows.map(([name, ...v]) => <div class="on"><dt>{name}</dt><dd>{v.map((n, i) => <span class={i ? 'b' : 'a'}><span class="sr">{fig.charts.keys[i]} </span><i style={`--v:${n / s.max}`} /><em>{s.unit === '만' ? n.toLocaleString('en') : n.toFixed(1)}{s.unit}</em></span>)}</dd></div>)}</dl>
+    </div>)}</div>
+  </div>}
+</figure>

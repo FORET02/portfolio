@@ -1,0 +1,24 @@
+---
+// 그림, 코드, 그래프를 담는 맥 창 하나. 여러 개면 메인의 창처럼 탭으로 바꿔 봅니다(lib/tabs.js).
+import Cut from './Cut.astro';
+import Code from './Code.astro';
+import Fig from './Fig.astro';
+import { broad, deck } from '../lib/deck.js';
+import { pic, tie } from '../lib/site.js';
+const { id, figs, parts, label } = Astro.props;
+const { tabs, style } = deck(figs, parts), many = tabs.length > 1, wide = broad(figs);
+const at = (i) => `${id}-${i + 1}`;
+---
+<figure class:list={['deck', { wide }]} style={wide ? `--ratio:${(pic(figs[0].pic).width / pic(figs[0].pic).height * .96).toFixed(3)}` : style}>
+  <div class="mac" data-window={many || undefined}>
+    <div class="bar"><span class="lights" aria-hidden="true"><i /><i /><i /></span>
+      {many ? <div class="strip" aria-label={`${label} 자료`}>{tabs.map((t, i) => <a class:list={{ on: !i }} id={`${at(i)}-tab`} data-for={at(i)} href={t.shots[0] ? pic(t.shots[0].name).src : `#${at(i)}`}>{t.name}</a>)}</div> : <b><span>{tabs[0].name}</span></b>}
+    </div>
+    <div class="glass">{tabs.map((t, i) => <div class:list={['pane', t.kind, { two: t.shots.length > 1 }]} id={at(i)} hidden={i > 0} style={t.kind === 'fit' ? `background:${t.back}` : undefined}>
+      {t.shots.map((s) => <a class="zoom" href={pic(s.name).src} style={s.style}>{s.view ? <Cut name={s.name} view={s.view} alt={s.alt} /> : <img src={pic(s.name).src} width={pic(s.name).width} height={pic(s.name).height} alt={s.alt} loading="lazy" decoding="async" />}</a>)}
+      {t.kind === 'text' && <Code text={t.figs[0].code} lang={t.figs[0].lang} mark={t.figs[0].mark} name={t.name} />}
+      {t.kind === 'graph' && <Fig fig={{ bars: t.figs[0].bars, charts: t.figs[0].charts }} />}
+    </div>)}</div>
+  </div>
+  <figcaption class="caps">{tabs.map((t, i) => <span class:list={{ on: !i }}>{tie(t.cap)}{t.note && <small>{tie(t.note)}</small>}</span>)}</figcaption>
+</figure>

@@ -1,0 +1,18 @@
+---
+// 상세 페이지의 한 항목. 제목과 글은 왼쪽 한 칸, 창은 오른쪽 두 칸에 둡니다. 그림이 없으면 글을 여러 칸으로 나눕니다.
+import Parts from './Parts.astro';
+import Deck from './Deck.astro';
+import { broad } from '../lib/deck.js';
+import { heading, tie } from '../lib/site.js';
+const { id, parts, figs = [], title, sum, label = title } = Astro.props;
+const side = figs.length > 0 && !broad(figs);
+---
+{side ? <div class="row">
+  <div class="say">{title && <h3 set:html={heading(title)} />}{sum && <p class="when">{tie(sum)}</p>}<Parts parts={parts} /><slot /></div>
+  <Deck id={id} figs={figs} parts={parts} label={label} />
+</div> : <>
+  {title && <h3 set:html={heading(title)} />}
+  {figs.length > 0 && <Deck id={id} figs={figs} label={label} />}
+  <Parts parts={parts} cols />
+  <slot />
+</>}

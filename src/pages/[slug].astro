@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../ui/Icon.astro';
+import Versus from '../ui/Versus.astro';
+import Block from '../ui/Block.astro';
+import Parts from '../ui/Parts.astro';
+import Window from '../ui/Window.astro';
+import Face from '../ui/Face.astro';
+import '../styles/detail.css';
+import { BASE, REPO, charts, list, me, tie, heads } from '../lib/site.js';
+export async function getStaticPaths() {
+  const all = await list();
+  return all.map((p, i) => ({ params: { slug: p.id }, props: { p, next: all[(i + 1) % all.length] } }));
+}
+const { p, next } = Astro.props, d = p.data, my = await me();
+const find = (k) => d.about.find((a) => a.k === k), role = find('역할'), why = find('계기'), goal = find('목표'), tech = find('기술')?.tech ?? d.tech;
+const toc = [['about', '개요'], d.work.length && ['work', '활동 내용'], d.cases.length && ['cases', '시나리오'], d.fixes.length && ['fixes', '문제 해결'], ['end', '성과와 배운 점']].filter(Boolean);
+const FIX = [['problem', '문제'], ['cause', '원인'], ['solve', '해결'], ['result', '결과']];
+// 검색 결과에 나오는 설명에 쓸 비교표의 내용
+const said = d.versus ? d.versus.sets.map((s) => `${s.name} ${s.rows.map(([m, a, b]) => `${m} ${a} → ${b}`).join(', ')}`).join('; ') + '. ' : '';
+---
+<Base title={`${d.short} | FORET 포트폴리오`} description={`${d.title}. ${said}${d.result.map((t, i) => (heads(d)[i] ? `${heads(d)[i]} ${t}` : t)).join(', ')}`} crumb={d.short}>
+  <main class="detail">
+    <header class="wrap intro">
+      <p class="back"><a href={`${BASE}#projects`}><Icon name="left" />프로젝트 목록</a></p>
+      <h1>{tie(d.title)}</h1>
+      <div class="meta">
+        <p class="when">{d.period}</p>
+        <p class="ways">
+          {d.links.map((l) => <a href={l.url} target="_blank" rel="noopener noreferrer">{l.name}</a>)}
+          <a data-mine hidden href={`${REPO}/edit/main/src/projects/${p.id}.yml`}>수정하기</a>
+        </p>
+      </div>
+      <div class="sum">
+        <div><h2 class="k">결과</h2>{d.versus && <Versus versus={d.versus} />}<ul class="got">{d.result.map((t, i) => <Fragment>{heads(d)[i] && <li class="of">{heads(d)[i]}</li>}<li>{tie(t)}</li></Fragment>)}</ul>{d.endfigs.some((f) => f.pic?.startsWith('report-')) && <p class="ways"><a class="go" href="#end">분석 보고서 보기<Icon name="right" /></a></p>}</div>
+        <div><h2 class="k">역할</h2><ul class="dots">{role.list.map((t) => <li>{tie(t)}</li>)}</ul></div>
+        <div><h2 class="k">기술</h2><ul class="tech">{tech.map((t) => <li>{t}</li>)}</ul></div>
+      </div>
+    </header>
+    <div class="wrap cover"><Window id={p.id} label={d.short} tabs={d.tabs} href={`${BASE}${p.id}/`} bars={charts(d)} first={d.start} eager /></div>
+
+    <nav class="toc" aria-label="목차"><div class="wrap">{toc.map(([id, name]) => <a href={`#${id}`}>{name}</a>)}</div></nav>
+
+    <div class="wrap body">
+      <section id="about"><h2>개요</h2>
+        {d.map ? <Block id="about-1" parts={[why, goal]} figs={[d.map]} label="개요" /> : <div class="box why"><Parts parts={[why]} /><Parts parts={[goal]} /></div>}
+      </section>
+
+      {d.work.length > 0 && <section id="work">
+        <div class="lead"><h2>활동 내용</h2>
+          {d.work.length > 3 && <ul class="index" style={`--rows:${Math.ceil(d.work.length / 2)}`}>{d.work.map((w, i) => <li><a href={`#work-${i + 1}`}>{w.title}</a></li>)}</ul>}</div>
+        {d.work.map((w, i) => <div class="item" id={`work-${i + 1}`}><Block id={`work-${i + 1}-pane`} title={w.title} parts={w.parts} figs={w.figs} /></div>)}
+      </section>}
+
+      {d.cases.length > 0 && <section id="cases">
+        <div class="lead"><h2>시나리오</h2><ul class="index" style={`--rows:${Math.ceil(d.cases.length / 2)}`}>{d.cases.map((w, i) => <li><a href={`#case-${i + 1}`}>{`${i + 1}. ${w.title}`}</a></li>)}</ul></div>
+        {d.cases.map((w, i) => <div class="item" id={`case-${i + 1}`}><Block id={`case-${i + 1}-pane`} title={`시나리오 ${i + 1}. ${w.title}`} sum={w.sum} parts={w.parts} figs={w.figs}>{w.link && <p class="ways"><a href={w.link} target="_blank" rel="noopener noreferrer">GitBook에서 구축 과정 보기</a></p>}</Block></div>)}
+      </section>}
+
+      {d.fixes.length > 0 && <section id="fixes"><h2>문제 해결</h2>
+        {d.fixes.map((f, i) => <div class="item" id={`fix-${i + 1}`}><Block id={`fix-${i + 1}-pane`} title={f.title} parts={FIX.filter(([k]) => f[k]).map(([k, name]) => ({ k: name, v: f[k] }))} figs={f.figs}>{f.go && <p class="ways"><a class="go" href={`#${f.go.to}`}>{f.go.name}<Icon name="right" /></a></p>}</Block></div>)}
+      </section>}
+
+      <section id="end"><h2>성과와 배운 점</h2>
+        <Block id="end-pane" parts={d.end} figs={d.endfigs} label="성과와 배운 점" />
+      </section>
+
+      <a class="next" href={`${BASE}${next.id}/`}>
+        <div class="say"><span class="k">다음 프로젝트</span><h3>{tie(next.data.title)}</h3><span class="go">자세히 보기<Icon name="right" /></span></div>
+        <Face data={next.data} />
+      </a>
+    </div>
+  </main>
+</Base>
+<script>import '../lib/tabs.js';</script>
