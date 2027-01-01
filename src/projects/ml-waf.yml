@@ -1,0 +1,169 @@
+order: 4
+short: 머신러닝 웹 방화벽
+card: 머신러닝 모델로 공격 요청을 탐지·차단하는 웹 방화벽
+title: 오픈소스 웹 방화벽 기반 머신러닝 모델 개발
+period: 2023.07 ~ 2023.12
+result:
+  - 머신러닝 모델로 웹 공격을 탐지하고 차단
+  - 특허 등록(제10-2996906호)
+tech: [Python, AWS SageMaker, MySQL, 'OpenResty(Nginx, Lua)', Flask, Docker]
+line: 웹 서버로 들어오는 요청을 Nginx가 먼저 받아 머신러닝 모델로 검사하고, 공격이면 로그를 남긴 뒤 서버에 도달하기 전에 차단하는 웹 방화벽을 개발했습니다.
+tabs:
+  - { name: 구성도, pics: [{ pic: waf-arch, alt: '웹 요청을 Nginx가 받아 머신러닝 모델로 판정하고 결과를 저장하는 구성도' }] }
+  - { name: 특허증, pics: [{ pic: paper-patent, alt: 특허 제10-2996906호 특허증 }] }
+  - { name: 처리 순서, pics: [{ pic: waf-flow, alt: 웹 요청을 머신러닝 모델로 판정하는 순서 }] }
+  - { name: 학습 데이터, bars: 공격 유형별 데이터, to: work-2 }
+seen: [처리 순서, 특허증]
+face: { pic: waf-result, view: [0, 0, 620, 456] }
+proof: { tab: 특허증, pics: [{ pic: paper-patent, view: [0, 0, 1240, 1088] }] }
+links:
+  - { name: GitHub, url: 'https://github.com/FORET02/mlwaf' }
+  - { name: 특허 정보, url: 'https://patents.google.com/patent/KR102996906B1/ko' }
+
+about:
+  - k: 계기
+    v: 규칙 기반 웹 방화벽은 알려진 패턴은 잘 잡지만, 변형된 공격이나 새로운 요청 패턴은 놓칠 수 있습니다. 그래서 OpenResty 기반 웹 방화벽에 머신러닝 모델을 연동해, 규칙에 없는 공격도 탐지하고자 했습니다.
+  - k: 목표
+    list:
+      - 머신러닝 모델로 웹 공격 탐지
+      - 공격 요청은 서버에 도달하기 전에 차단
+      - 공격 로그 저장과 대시보드 시각화
+  - k: 역할
+    list:
+      - 머신러닝 알고리즘 테스트와 적용
+      - 로그 DB 설계와 저장 모듈 구현
+      - 탐지 결과 대시보드 연동
+  - k: 기술
+    tech: [Python, Jupyter, AWS SageMaker, MySQL, 'OpenResty(Nginx, Lua)', Flask, Docker]
+
+work:
+  - title: 요청 검사와 차단 과정
+    parts:
+      - k: 요청 수집
+        v: 웹 서버 앞에 둔 Nginx(OpenResty)가 요청을 먼저 받습니다. 공격 구문이 들어올 수 있는 **URI, User-Agent, Cookie, Body** 네 가지를 추출해 모델에 보냅니다.
+      - k: 모델 판정
+        v: 모델은 AWS SageMaker에 배포했습니다. Nginx가 REST API로 호출하면 네 값이 각각 정상인지, 공격이라면 어떤 유형인지 반환합니다.
+      - k: 차단과 기록
+        v: 하나라도 공격으로 판정되면 요청 정보와 판정 결과를 DB에 저장하고 **403으로 차단**합니다. 네 값이 모두 정상일 때만 웹 서버로 넘깁니다.
+    figs:
+      - pic: waf-flow
+        tab: 처리 순서
+        alt: 요청 수집, 모델 판정, DB 저장, 차단으로 이어지는 흐름도
+        cap: 요청 처리와 로그 저장 흐름도
+  - title: 머신러닝 모델 테스트와 적용
+    parts:
+      - k: 데이터
+        v: 정상 요청 12,112건과 SQL Injection, XSS 등 공격 10종 5,388건을 사용했습니다. 80%는 학습에, 20%는 테스트에 썼습니다.
+      - k: 모델 비교
+        v: TF-IDF+SVM, TextCNN, LSTM을 테스트하고, 탐지 성능이 가장 좋은 **TF-IDF+SVM**을 골랐습니다.
+      - k: 적용
+        v: AWS SageMaker에서 데이터 전처리와 모델 학습을 진행했습니다. 고른 모델을 배포하고, 웹 방화벽이 요청을 받을 때마다 이 모델로 판정하도록 연결했습니다.
+    figs:
+      - bars:
+          unit: 건
+          max: 2006
+          keys: [데이터 수]
+          rows:
+            - [urlregex, 2006]
+            - [accesscontrol, 1154]
+            - [shellcode, 754]
+            - [upload, 540]
+            - [sqli, 292]
+            - [webattack, 253]
+            - [xss, 218]
+            - [includei, 60]
+            - [download, 57]
+            - [logical_sqli, 54]
+        tab: 공격 유형별 데이터
+        cap: 공격 유형별 데이터
+  - title: 로그 DB와 대시보드
+    parts:
+      - k: DB 설계
+        v: 요청 정보와 모델의 판정 결과를 한 테이블에 저장했습니다. 공격 이후에도 어떤 IP가 어떤 요청을 보냈는지 추적할 수 있습니다.
+      - k: 저장 모듈
+        v: Lua로 로그 저장 모듈을 만들었습니다. 요청에 공격 구문이 있어도 SQL Injection이 일어나지 않도록 **저장하기 전에 이스케이프**했습니다.
+      - k: 대시보드
+        v: DB에 쌓인 결과를 Flask 대시보드에 연결했습니다. 운영자가 공격 유형별 건수를 차트로 보고 요청 흐름도 확인할 수 있습니다.
+    figs:
+      - file: security_logs.sql
+        tab: 로그 테이블
+        lang: sql
+        code: |
+          CREATE TABLE `security_logs` (
+            `remote_addr` varchar(15) DEFAULT NULL,
+            `time_local` varchar(50) DEFAULT NULL,
+            `request_method` varchar(10) DEFAULT NULL,
+            `server_protocol` varchar(10) DEFAULT NULL,
+            `http_referer` varchar(255) DEFAULT NULL,
+            `request_uri` varchar(255) DEFAULT NULL,
+            `http_user_agent` varchar(255) DEFAULT NULL,
+            `body` varchar(255) DEFAULT NULL,
+            `http_cookie` varchar(255) DEFAULT NULL,
+            `sent_http_set_cookie` varchar(255) DEFAULT NULL,
+            `ml_prediction` varchar(255) DEFAULT NULL
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+        cap: 요청 정보와 판정 결과를 저장하는 로그 테이블
+      - pic: waf-dash
+        tab: 대시보드
+        alt: 정상 요청, SQL Injection, Shellcode, XSS 건수와 차트를 표시하는 대시보드 화면
+        cap: 공격 유형별 건수를 보여 주는 대시보드(데이터가 없을 때의 화면)
+
+fixes:
+  - title: 테스트 데이터 전처리 누락
+    problem: 여러 알고리즘을 테스트했는데 탐지 성능이 예상보다 낮았습니다.
+    cause: 학습 데이터는 전처리했지만 테스트 데이터는 그대로 모델에 넣고 있었습니다. 같은 공격도 인코딩이나 대소문자, 공백이 다르면 모델에는 다른 문자열로 보입니다.
+    solve: 테스트 데이터에도 URL 디코딩, 줄바꿈 제거, 소문자 변환, 중복 공백 제거를 학습 데이터와 똑같이 적용했습니다.
+    result: 같은 기준으로 전처리하자 탐지 성능이 좋아졌고, 그중 성능이 가장 좋은 모델을 웹 방화벽에 적용했습니다.
+    figs:
+      - file: 데이터 전처리
+        lang: python
+        code: |
+          def clean_pattern(pattern):
+              pattern = unquote(pattern)                      #url decoding
+              pattern = remove_new_line(pattern)              #\n 줄바꿈 문자 제거
+              pattern = pattern.lower()                       #소문자로 바꾸는거
+              pattern = remove_multiple_whitespaces(pattern)  # 공백 제거
+
+              return pattern
+        cap: 학습과 테스트에 똑같이 적용한 전처리 코드
+  - title: DB 저장 로직 모듈화
+    problem: Nginx 설정 파일에서 요청 처리와 MySQL 로그 저장을 함께 관리하다 보니 코드가 길어지고 유지보수가 어려웠습니다.
+    cause: DB 연결, 시간 형식 처리, SQL 쿼리 생성, 에러 처리까지 모두 설정 파일 안에 있었습니다.
+    solve: MySQL 저장 기능을 `insert.lua` 모듈로 분리했습니다. DB 연결은 `connect()`, 로그 저장은 `insert()`, 시간 형식은 `format_timestamp()`가 맡습니다. 입력값은 `quote_sql_str()`로 이스케이프하고, 연결이나 저장에 실패하면 에러 로그를 남기도록 했습니다.
+    result: 설정 파일에서는 `mysql.connect()`와 `mysql.insert()`만 호출하면 됩니다. 요청 처리와 DB 저장의 역할이 분리되어 코드 가독성과 유지보수성이 좋아졌습니다.
+    figs:
+      - pic: waf-lua
+        tab: insert.lua
+        alt: 요청 정보와 판정 결과를 이스케이프해 security_logs 테이블에 저장하는 insert.lua 코드
+        cap: 모듈화한 insert.lua
+      - file: default.conf
+        lang: lua
+        code: |
+          local db, err = mysql.connect()
+          -- (연결 확인과 모델 판정 생략)
+          if #(filtered_array) == 0 then
+              ngx.log(ngx.NOTICE, "This is a normal request")
+          else
+              local success, err_msg = mysql.insert(db, remote_addr, time_local, request_method, server_protocol, http_referer, url, user_agent, request_body, cookies, sent_http_set_cookie, ml_prediction)
+              if not success then
+                  ngx.log(ngx.ERR, "Error inserting into MySQL: ", err_msg)
+                  -- return ngx.exit(502)
+              end
+              ngx.log(ngx.WARN, "This is an attack request")
+              ngx.exit(403)
+          end
+        mark: [1, 6]
+        cap: 수정한 default.conf(일부 생략). 모듈의 두 함수만 호출합니다.
+
+end:
+  - k: 성과
+    v: 머신러닝 모델의 판정에 따라 공격 요청을 실시간으로 차단하고, 차단한 요청을 대시보드에서 확인할 수 있는 웹 방화벽을 구현했습니다. 이 프로젝트의 결과로 **특허도 등록**했습니다.
+  - k: 이해한 점
+    v: 웹 요청이 Nginx를 거쳐 모델의 판정을 받고 DB에 기록되는 과정을 직접 만들어 보면서, 웹 서버와 DB, 보안 솔루션이 어떻게 이어져 동작하는지 이해했습니다.
+  - k: 배운 점
+    v: 학습 데이터와 테스트 데이터의 전처리 기준이 다르면 모델의 성능을 제대로 비교할 수 없다는 것을 배웠습니다. 모델을 고르기 전에 데이터부터 같은 기준으로 정리하는 것이 중요했습니다.
+endfigs:
+  - pic: paper-patent
+    tab: 특허증
+    alt: 특허 제10-2996906호 특허증
+    cap: 특허증(2026년 7월 23일 등록)
