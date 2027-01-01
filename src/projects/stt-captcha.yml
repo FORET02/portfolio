@@ -1,0 +1,129 @@
+order: 3
+short: 난독화 음성 CAPTCHA
+card: 사람은 알아듣고 AI는 인식하기 어려운 음성 CAPTCHA
+title: STT 공격에 강인한 한국어 난독화 음성 CAPTCHA 설계 및 구현
+period: 2025.03 ~ 2025.12
+result:
+  - AI 공격 성공률 Google 75%, Naver 80%, KT 73%
+  - AI 공격 성공률 7%, 사람 정답률 평균 53%
+  - 융합보안논문지 제1저자 논문 게재
+# 결과를 대상별로 묶습니다. count는 그 묶음에 해당하는 결과 줄 수입니다.
+groups:
+  - { name: '기존 음성 CAPTCHA를 STT로 공격(30번 기준)', count: 1 }
+  - { name: 연구 CAPTCHA를 같은 STT로 공격하고 사람 정답률과 비교, count: 1 }
+tech: [Python, Google TTS, Google STT, Whisper]
+line: 음성 CAPTCHA가 AI 음성 인식(STT)으로 쉽게 우회되는 것을 확인하고, 한국어 발음 규칙으로 AI가 인식하기 어려운 음성 CAPTCHA를 만들었습니다.
+tabs:
+  - { name: 논문, pics: [{ pic: paper-captcha, alt: 융합보안논문지에 실린 논문의 첫 장 }] }
+  - { name: 공격 성공률, bars: 음성 CAPTCHA별 AI 공격 성공률, to: work-1 }
+  - { name: 실험 결과, pics: [{ pic: paper-captcha-2, alt: 논문에 실린 STT 도구별 단어 인식률 비교 표, view: [631, 930, 500, 276] }] }
+  - { name: 인식 결과, pics: [{ pic: cap-result, alt: '난독화한 음성을 Google STT는 인식하지 못하고 Whisper는 다른 문장으로 인식한 결과' }] }
+seen: [공격 성공률, 공격 성공률, 논문]
+face: { pic: paper-captcha, view: [110, 110, 1020, 749] }
+proof: { tab: 공격 성공률 }
+links:
+  - { name: 논문 원문, url: 'https://doi.org/10.33778/kcsa.2026.26.1.063' }
+  - { name: 난독화 음성 인식 실패 영상, url: 'https://www.youtube.com/watch?v=0hZIoYDTRCM' }
+  - { name: 네이버 음성 CAPTCHA 공격 영상, url: 'https://www.youtube.com/watch?v=oZ86GKr5Fcw' }
+
+about:
+  - k: 계기
+    v: Google, Naver, KT의 음성 CAPTCHA를 AI 음성 인식(STT)으로 공격해 보니, 봇을 막기 위한 인증 수단인데도 73~80%가 뚫렸습니다. STT 공격에 강한 음성 CAPTCHA를 만들고자 했습니다.
+  - k: 목표
+    list:
+      - 겹받침과 연음을 활용한 문장 설계
+      - Google STT, Whisper의 인식률 측정
+      - 사람도 풀 수 있는지 정답률 확인
+  - k: 역할
+    list:
+      - 난독화 방식 설계와 구현
+      - STT 공격 실험 자동화
+      - 논문 작성(제1저자)
+  - k: 기술
+    tech: [Python, Google TTS, Google STT, Whisper]
+
+work:
+  - title: 기존 음성 CAPTCHA 공격 실험
+    parts:
+      - k: 대상
+        v: '**Google, Naver, KT의 기존 음성 CAPTCHA**를 공격 대상으로 골랐습니다.'
+      - k: 공격 방법
+        v: Python으로 Chrome을 자동화해, 음성 CAPTCHA에서 나오는 음성을 **Google STT와 Whisper**로 인식한 뒤 그 결과를 답으로 입력했습니다. 사람이 듣지 않아도 인증을 통과하는지 확인했습니다.
+      - k: 결과
+        v: 공격 30번을 기준으로 성공률은 Google 75%, Naver 80%, KT 73%였습니다. Naver 음성 CAPTCHA를 공격하는 과정은 영상으로 남겼습니다.
+      - k: 확인한 점
+        v: 기존 음성 CAPTCHA는 STT 공격을 막지 못했습니다. 노이즈나 왜곡은 공격자가 전처리로 제거할 수 있어, 노이즈에만 의존하지 않고 **한국어 발음 규칙**을 활용하기로 했습니다.
+    figs:
+      - bars:
+          unit: '%'
+          max: 100
+          keys: [AI 공격 성공률]
+          on: [연구 CAPTCHA]
+          rows:
+            - [Google, 75]
+            - [Naver, 80]
+            - [KT, 73]
+            - [연구 CAPTCHA, 7]
+        tab: 공격 성공률
+        cap: 음성 CAPTCHA별 AI 공격 성공률
+        note: 기존 음성 CAPTCHA는 공격 30번 기준이고, 연구 CAPTCHA는 난독화 음성 30개를 Google STT와 Whisper로 공격한 결과입니다.
+  - title: 난독화 문장과 음성 생성
+    parts:
+      - k: 착안점
+        v: 온라인 리뷰에서 사람은 읽지만 기계는 읽기 어렵게 글자를 바꿔 쓰는 것을 봤습니다. 사람은 문맥으로 뜻을 짐작하지만 STT는 글자를 기계적으로 인식한다는 차이를 이용해, 같은 방법을 음성 CAPTCHA에 적용했습니다.
+      - k: 난독화 규칙
+        v: 소리는 비슷하지만 글자는 낯설어지도록 두 가지 규칙을 적용했습니다. 단어 끝이나 자음 앞의 **겹받침**은 하나만 소리 난다는 점(몫 → [목])을 이용해 받침에 자음을 하나 더했습니다. 또 받침이 다음 음절로 넘어가 소리 나는 **연음**(낮에 → [나제])으로 음절 경계를 흐리게 했습니다.
+      - k: 단어 선정
+        v: 받침이 없는 단어는 STT가 쉽게 인식했습니다. 그래서 ‘발목’, ‘칠판’, ‘골목길’처럼 받침이 있는 두 글자 이상의 단어를 골라 “발목을 입력하세요” 같은 문장을 만들었습니다.
+      - k: 음성 생성
+        v: “발목을 입력하세요”를 “발몫글 윕렬깟셰오”처럼 바꾼 문장을 Google TTS로 합성해 음성 파일로 만들었습니다. 음성 생성과 공격 실험은 Python으로 자동화했습니다.
+    figs:
+      - pic: cap-rule
+        tab: 난독화 규칙
+        alt: ‘발목을’, ‘칠판을’, ‘골목길을’에 겹받침과 연음을 적용한 과정을 정리한 논문의 표
+        cap: 단어마다 겹받침과 연음을 적용한 과정(논문 표 3)
+  - title: AI와 사람의 인식률 비교
+    parts:
+      - k: 실험 음성
+        v: 받침이 없는 단어에 노이즈를 넣은 음성 40개와, 받침이 있는 단어로 노이즈 없이 만든 음성 30개를 준비했습니다.
+      - k: AI
+        v: 기존 음성 CAPTCHA를 공격할 때 쓴 Google STT와 Whisper로 인식률을 측정했습니다. 최종 방식으로 만든 노이즈 없는 음성 30개 중 Google STT는 3개(10%), Whisper는 1개(3.3%)만 인식했습니다. 두 결과를 합친 AI 공격 성공률은 **약 7%**입니다(60번 중 4번).
+      - k: 사람
+        v: 같은 음성 30개를 세 명에게 들려줬을 때 정답률은 평균 53%였습니다. AI는 거의 인식하지 못했지만 사람은 절반 이상 맞혔습니다.
+    figs:
+      - bars:
+          unit: '%'
+          max: 100
+          keys: [인식률]
+          on: [사람 평균]
+          rows:
+            - [사람 평균, 53]
+            - [Google STT, 10]
+            - [Whisper, 3.3]
+        tab: 인식률
+        cap: 노이즈가 없는 난독화 음성 30개의 인식률
+
+fixes:
+  - title: 노이즈를 넣는 방식의 한계
+    problem: STT가 인식하지 못하도록 노이즈를 넣었더니 사람의 정답률도 조금 떨어졌습니다.
+    cause: 노이즈가 섞이면 사람도 알아듣기 어려웠습니다. 게다가 공격자가 노이즈를 제거하면 다시 뚫릴 수 있어 노이즈에만 의존할 수 없었습니다.
+    solve: 노이즈를 넣는 대신, 겹받침과 연음을 적용할 수 있는 단어를 골라 문장을 다시 만들었습니다. 노이즈와 받침의 유무, 겹받침과 연음의 적용 여부를 바꿔 가며 음성을 만들고, STT 인식 결과와 사람의 정답률을 반복해서 비교했습니다.
+    result: 노이즈를 넣지 않고도 **AI 공격 성공률을 7%**로 낮췄고, 사람의 정답률은 평균 53%였습니다.
+    figs:
+      - pic: cap-result
+        tab: 인식 결과
+        alt: 난독화한 음성을 Google STT는 인식하지 못하고 Whisper는 다른 문장으로 인식한 결과
+        cap: 난독화한 음성을 Google STT와 Whisper로 인식한 결과
+
+end:
+  - k: 성과
+    v: 기존 음성 CAPTCHA에서 73~80%였던 AI 공격 성공률이 직접 만든 CAPTCHA에서는 **7%**로 떨어졌습니다. 이 연구를 정리해 융합보안논문지 Vol.26 No.1(2026)에 제1저자로 논문을 게재했습니다.
+  - k: 이해한 점
+    v: 음성을 알아듣기 어렵게 만들수록 실제 사용자도 통과하기 어려워집니다. 그래서 보안성과 사용성을 함께 확인해야 한다는 것을 알게 됐습니다.
+  - k: 배운 점
+    v: 어떤 단어를 STT가 쉽게 인식하는지는 조건을 바꿔 가며 여러 번 실험한 뒤에야 알 수 있었습니다. 구현한 뒤에도 반복해서 실험하고 검증해야 한다는 것을 배웠습니다.
+endfigs:
+  - pic: paper-captcha
+    tab: 논문
+    alt: 융합보안논문지에 실린 논문의 첫 장
+    cap: 융합보안논문지에 실린 논문의 첫 장
