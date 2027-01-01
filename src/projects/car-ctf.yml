@@ -1,0 +1,119 @@
+order: 5
+short: 포렌식·차량 CTF
+card: 가상 CAN 로그에서 침해 원인을 찾는 교육용 CTF 문제
+title: 포렌식 및 차량 CTF 문제 출제 및 운영
+period: 2024.08 ~ 2024.10
+result:
+  - 문제 13개 개발과 검토 참여
+  - 4일 동안 102명 접속
+tech: [Linux, ICSim, Wireshark, Excel]
+line: 실제 차량이 없어도 차량 해킹을 배울 수 있도록, 가상 CAN 환경에서 만든 공격 로그를 분석해 침해 원인을 찾아가는 CTF 문제를 출제하고 운영했습니다.
+
+tabs:
+  - { name: 문제 화면, pics: [{ pic: ctf-dos, alt: 차량이 공격당했어요 문제 화면 }] }
+  - { name: WIKI, pics: [{ pic: ctf-wiki, alt: '차량 보안 자료를 정리한 SafeCarCTF WIKI 화면' }] }
+  - { name: 정답률, bars: 문제별 정답률, to: fixes }
+  - { name: 접속 통계, pics: [{ pic: ctf-users, alt: 활성 사용자 102명이 표시된 접속 통계 }] }
+start: WIKI
+seen: [정답률, 접속 통계]
+face: { pic: ctf-signal, view: [-30, -14, 694, 510] }
+proof: { tab: 접속 통계, pics: [{ pic: ctf-users, view: [66, 0, 400, 116] }, { pic: ctf-users, view: [0, 120, 1118, 388] }] }
+
+about:
+  - k: 계기
+    v: 차량 보안은 실제 차량의 데이터를 구하기 어려워 입문자가 실습할 자료가 부족합니다. 그래서 가상 CAN 환경(ICSim)에서 로그를 만들고, Wireshark와 Excel로 침해 원인을 찾아가는 교육용 CTF 문제를 개발하고자 했습니다.
+  - k: 목표
+    list:
+      - 포렌식과 차량 보안을 함께 다루는 문제 개발
+      - 로그에서 이상 행위를 직접 찾는 문제 구성
+      - 초급부터 고급까지 난이도 설계
+  - k: 역할
+    list:
+      - CAN DoS, 제어 신호 위·변조 문제 출제
+      - IRC 기반 네트워크 포렌식 문제 출제
+      - 전체 문제 13개 개발과 검토 참여
+  - k: 기술
+    tech: [Linux, ICSim, Wireshark, Excel, Notepad++]
+
+work:
+  - title: 'CAN DoS 문제 [차량이 공격당했어요]'
+    parts:
+      - k: 상황
+        v: 브레이크가 작동하지 않아 사고가 난 차량의 로그를 제공합니다.
+      - k: 출제 의도
+        v: 차량의 통신 원리를 이해하고 취약점과 공격을 파악할 수 있도록 출제했습니다.
+      - k: 풀이
+        v: Wireshark와 Excel로 **같은 값이 반복되는 메시지**를 찾아 공격 기법과 CAN ID, 데이터 값을 답하는 문제입니다.
+      - k: 문제 정보
+        v: 배점 100점, 제공 파일 `can_Attack.log`, 정답률 20%
+    figs:
+      - pic: ctf-dos
+        alt: 차량이 공격당했어요 문제 화면
+        cap: 100점 문제 화면
+  - title: '제어 신호 위·변조 문제 [차량이 마음대로 움직이고 있어요]'
+    parts:
+      - k: 상황
+        v: 가속 중에 방향등이 저절로 작동하는 차량의 로그를 제공합니다.
+      - k: 출제 의도
+        v: 앞 문제에서 차량 통신과 공격을 이해한 다음, 시뮬레이터를 직접 구축해 보도록 구성했습니다.
+      - k: 풀이
+        v: ICSim을 직접 구축해 메시지를 보내 보고, **공격에 쓰인 CAN ID와 데이터 값, 조작된 방향등의 방향**을 로그에서 찾는 문제입니다.
+      - k: 문제 정보
+        v: 배점 150점, 제공 파일 `exploit.log`, 정답률 20%
+    figs:
+      - pic: ctf-signal
+        alt: 차량이 마음대로 움직이고 있어요 문제 화면
+        cap: 150점 문제 화면
+  - title: 난이도 설계와 WIKI 제작
+    parts:
+      - k: 난이도
+        v: 차량 보안 문제 8개를 기본부터 Hard까지 네 단계로 나누고, **앞 단계 문제를 모두 풀면 다음 난이도가 열리게** 했습니다.
+      - k: WIKI
+        v: 참고할 자료를 추가해 달라는 참가자 의견을 받아, 차량 보안 입문자를 위한 자료를 WIKI 페이지로 정리했습니다.
+      - k: 개선
+        v: 문제별 정답률을 보며 난이도를 조정하고, 참가자 점수 분포로 학습 성과를 확인했습니다. 이해하기 어려웠던 문제는 설명을 보완했습니다.
+    figs:
+      - pic: ctf-wiki
+        alt: 포렌식 문제 5개와 차량 보안 문제 8개의 진행 순서를 안내하는 SafeCarCTF WIKI 화면
+        cap: 난이도별 문제 수와 차량 보안 소개를 적은 SafeCarCTF WIKI
+
+fixes:
+  - title: 처음 다뤄 본 포렌식과 차량 보안
+    problem: 포렌식과 차량 보안, CTF 문제 출제가 모두 처음이었습니다. ICSim 구축과 CAN 통신 분석도 해 본 적이 없었습니다.
+    solve: 기술 블로그를 참고해 ICSim을 직접 구축하고, 차량 해킹 자료를 공부하며 CAN 통신 구조와 제어 메시지의 흐름을 익혔습니다. 매주 CTF 문제를 3개씩 풀며 모르는 내용은 문서로 정리했습니다. 다른 사람이 출제한 문제도 입문자 입장에서 먼저 풀어 보고, 설명이 부족한 부분은 수정 방향을 제안했습니다.
+    result: ICSim으로 로그를 만들어 문제를 출제했고, 참가자가 Wireshark와 Excel로 분석할 수 있게 다듬었습니다.
+    figs:
+      - bars:
+          unit: '%'
+          max: 100
+          keys: [정답률]
+          on: [Car is Under Attack, Car is Moving on its Own]
+          rows:
+            - [Hash Calculation, 100]
+            - [Hello Car!, 100]
+            - [Find Drug Trading Location, 80]
+            - [Decrypting Encrypted CAN Bus, 50]
+            - [The Mysterious CAN Bus, 50]
+            - [Easy_Classic, 30]
+            - [Car is Under Attack, 20]
+            - [Car is Moving on its Own, 20]
+            - [EcoTech-X Hacking Incident, 20]
+            - [DAPDAP, 10]
+            - [Truth of AD-X1 Accident, 10]
+            - [Betrayed, 10]
+            - [Rogue Autonomous Racing Team Challenge, 10]
+        tab: 문제별 정답률
+        cap: 문제별 정답률. 파란색은 직접 출제한 CAN DoS, 제어 신호 위·변조 문제
+
+end:
+  - k: 성과
+    v: Discord 커뮤니티에 공유해 홍보했고, 4일 동안 **102명**이 접속했습니다. 차량 보안이 처음인 참가자가 많았습니다. 참가자 의견을 반영해 WIKI 페이지를 만들고 문제 설명을 보완했습니다.
+  - k: 이해한 점
+    v: CAN 통신에서는 ID가 낮은 메시지일수록 우선순위가 높습니다. ID가 낮은 메시지를 계속 보내면 브레이크 같은 다른 신호가 지연되거나 막힙니다. 이 원리를 이용해 DoS 문제를 만들었습니다.
+  - k: 배운 점
+    v: 처음 보는 기술도 직접 실습하고 문서로 정리하면 빨리 익힐 수 있다는 것을 배웠습니다. 이후 Codex 아티팩트를 분석할 때도 직접 실행해 보고 확인한 내용을 문서로 정리했습니다.
+endfigs:
+  - pic: ctf-users
+    tab: 접속 통계
+    alt: 활성 사용자 102명이 표시된 접속 통계
+    cap: 4일간 102명 접속 집계
