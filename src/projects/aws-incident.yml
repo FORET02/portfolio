@@ -1,0 +1,273 @@
+order: 2
+short: AWS 침해사고 탐지·대응
+card: 공격 탐지부터 IP 차단, 알림까지 자동화한 AWS 보안 환경
+title: 클라우드 환경의 침해사고 탐지 및 대응 환경 구축
+period: 2025.05 ~ 2025.08
+result:
+  - 탐지·대응 시나리오 6개 구현
+  - 공격 탐지부터 IP 차단까지 자동화
+# 결과를 대상별로 묶습니다. count는 그 묶음에 해당하는 결과 줄 수입니다.
+groups:
+  - { name: 'WAF 정책, 반복 공격, S3, 로그 그룹, IAM, AMI', count: 1 }
+  - { name: '반복 공격은 SIEM(Sumo Logic)과 Step Functions로 대응', count: 1 }
+tech: [AWS WAF, CloudTrail, EventBridge, Config, SIEM(Sumo Logic), Python, Terraform]
+line: AWS에서 일어날 수 있는 침해사고 시나리오마다 탐지와 알림을 구현하고, 반복되는 공격은 IP 차단까지 자동화했습니다.
+tabs:
+  - { name: WAF 정책, pics: [{ pic: aws-policy, alt: 'AWS WAF 정책 적용과 알림 구성도' }] }
+  - { name: 자동 차단, pics: [{ pic: aws-block-all, alt: '공격 로그 수집부터 탐지, IP 자동 차단, Discord 알림까지의 구성도' }] }
+  - { name: S3, pics: [{ pic: aws-s3, alt: 'S3 퍼블릭 버킷 탐지와 알림 구성도' }] }
+  - { name: 로그 그룹, pics: [{ pic: aws-log, alt: '로그 그룹 삭제와 변경 탐지 구성도' }] }
+  - { name: IAM, pics: [{ pic: aws-iam, alt: 'IAM 사용자 생성과 삭제 탐지 구성도' }] }
+  - { name: AMI, pics: [{ pic: aws-ami, alt: 'AMI 외부 공개와 공유 탐지 구성도' }] }
+  - name: 알림
+    pics:
+      - { pic: alert-sqli, alt: SQL Injection을 탐지해 Discord로 보낸 알림, view: [-46, 0, 1560] }
+      - { pic: alert-xss, alt: XSS를 탐지해 Discord로 보낸 알림, view: [-14, 0, 1560] }
+start: 자동 차단
+seen: [WAF 정책, 자동 차단]
+face: { pic: aws-block-all, view: [-10, -26, 1016, 746] }
+proof: { tab: 알림, pics: [{ pic: alert-sqli, view: [-16, 0, 1080] }, { pic: alert-xss, view: [16, 0, 1080] }] }
+links:
+  - { name: GitBook 워크북, url: 'https://dont-do-that-aws.gitbook.io/introduction' }
+
+about:
+  - k: 계기
+    v: 클라우드 사용이 늘면서 계정 권한 오남용, 스토리지 공개 설정, 웹 공격 같은 위협도 함께 늘고 있습니다. AWS에서 일어날 수 있는 침해사고를 시나리오로 만들고, 탐지와 대응을 실습할 수 있는 환경을 구축했습니다.
+  - k: 목표
+    list:
+      - 침해사고 시나리오를 단순 탐지, 대응, 자동 대응 단계로 나눠 설계
+      - 공격 탐지, 알림, 대응 흐름 구현
+      - 구축 과정을 GitBook 워크북으로 정리
+  - k: 역할
+    list:
+      - 탐지·대응 시나리오 6개를 AWS 콘솔로 구현
+      - SIEM(Sumo Logic) 탐지부터 IP 자동 차단까지 연동
+      - Discord 알림에 필요한 정보만 Python으로 추출
+      - Terraform 배포와 GitBook 문서화 참여
+  - k: 기술
+    tech: [AWS WAF, CloudTrail, EventBridge, Config, Lambda, SIEM(Sumo Logic), Python, Terraform]
+
+cases:
+  - title: WAF 정책 관리와 모니터링
+    sum: User-Agent가 없는 요청, SQL Injection, XSS 차단
+    link: https://dont-do-that-aws.gitbook.io/introduction/response-scenarios/aws-waf
+    parts:
+      - k: 구성
+        v: 취약점이 있는 실습용 웹 서버(DVWA)를 EC2에 올리고, 그 앞의 로드 밸런서(ALB)에 AWS WAF를 연결했습니다.
+      - k: 차단 규칙
+        v: User-Agent가 없는 요청, AWS 관리형 규칙에 걸린 공격, 차단 목록(IP Set)에 등록한 IP를 막도록 설정했습니다.
+      - k: 검증
+        v: SQL Injection과 XSS를 직접 시도해 요청이 **403으로 차단**되고 이메일과 Discord로 알림이 오는 것을 확인했습니다.
+      - k: 이해한 점
+        v: 규칙을 적용한 뒤에도 어떤 요청이 어느 규칙에 차단됐는지 로그로 계속 확인해야 한다는 것을 알게 됐습니다.
+    figs:
+      - pic: aws-policy
+        tab: 구성도
+        cap: WAF 정책 적용과 알림 구성도
+      - pic: aws-dvwa
+        tab: SQL Injection 시도
+        alt: DVWA의 SQL Injection 입력 칸에 공격 구문을 넣은 화면
+        cap: 실습용 웹 서버(DVWA)에 SQL Injection을 시도한 화면
+      - pic: alert-sqli
+        tab: Discord 알림
+        alt: SQL Injection 공격 유형과 차단 여부가 적힌 Discord 알림
+        cap: SQL Injection과 XSS를 차단한 뒤 받은 알림
+      - pic: alert-xss
+        tab: Discord 알림
+        alt: XSS 공격 유형과 차단 여부가 적힌 Discord 알림
+  - title: 반복 공격 자동 차단
+    sum: 1시간에 200번 이상 공격한 IP 차단, 평판 조회
+    link: https://dont-do-that-aws.gitbook.io/introduction/advanced-detection-and-response-scenarios/aws-waf
+    parts:
+      - k: 로그 수집
+        v: WAF가 DVWA로 가는 요청을 검사하고, 로그는 Firehose를 거쳐 S3에 쌓입니다. SIEM(Sumo Logic)에서 이 로그를 수집해 처리 결과(action), 탐지 규칙(ruleId), 출발지 IP(clientIp)만 추출했습니다.
+      - k: 탐지 조건
+        v: 차단된 요청만 남기고 1시간 단위로 IP·규칙별 횟수를 집계했습니다. **200번 이상이면 공격으로 탐지**하고, SIEM(Sumo Logic)이 Webhook으로 API Gateway를 호출합니다.
+      - k: 차단과 알림
+        v: Step Functions가 IP를 차단 목록에 올리고, AbuseIPDB에서 평판을 조회해 그 결과를 Discord로 보냅니다. SIEM(Sumo Logic)이 따로 보내는 탐지 알림에는 운영자가 바로 판단할 수 있도록 탐지 규칙, 공격 IP, 횟수만 담았습니다.
+      - k: 검증
+        v: User-Agent를 뺀 요청을 250번 보내 보니, Discord 알림의 Hit Count도 250으로 나왔습니다.
+    figs:
+      - pic: aws-block
+        tab: 구성도
+        cap: 공격 탐지부터 차단, 결과 알림까지의 구성도
+      - file: Sumo Logic 탐지 쿼리
+        tab: 탐지 쿼리
+        lang: sql
+        code: |
+          _sourceCategory=wh/dontdothat-wafwaf
+          | json field=_raw "action","terminatingRuleId","httpRequest.clientIp" as action, ruleId, clientIp
+          | where action = "BLOCK"
+          | timeslice 1h
+          | count as hits by _timeslice, clientIp, ruleId
+          | where hits >= 200
+          | sort by hits desc
+        mark: [6]
+        cap: 1시간에 200번 이상 차단된 IP를 찾는 쿼리
+      - pic: siem-trigger
+        tab: 알림 조건
+        alt: Sumo Logic에서 쿼리와 알림 조건을 입력한 New Monitor 화면
+        cap: 탐지 쿼리와 알림 조건을 설정한 Sumo Logic 화면
+      - pic: aws-step
+        tab: Step Functions
+        alt: IP 차단, 평판 조회, Discord 알림이 차례로 이어진 Step Functions 화면
+        cap: IP 차단, 평판 조회, 알림을 차례로 실행하는 Step Functions
+      - pic: alert-hits
+        tab: Discord 알림
+        alt: 탐지 규칙과 횟수 250번이 적힌 Discord 알림
+        cap: 요청을 250번 보낸 뒤 받은 알림
+  - title: S3 퍼블릭 버킷 탐지
+    sum: 외부에 공개된 버킷을 찾아 비공개로 변경
+    link: https://dont-do-that-aws.gitbook.io/introduction/detection-and-alert-scenarios
+    parts:
+      - k: 위협
+        v: 버킷 정책을 잘못 설정하면 S3 버킷에 저장한 업무 자료나 민감정보를 누구나 읽을 수 있게 됩니다.
+      - k: 탐지
+        v: AWS Config 규칙으로 외부에서 읽거나 쓸 수 있는 버킷을 찾았습니다. 규칙을 어긴 버킷은 비준수(NON_COMPLIANT)로 표시됩니다.
+      - k: 대응
+        v: 비준수로 표시되면 **Lambda가 퍼블릭 액세스 차단을 활성화하고 버킷 정책을 삭제합니다.** 탐지 알림은 이메일로, 조치 결과는 Discord로 보냅니다.
+      - k: 검증
+        v: 테스트 버킷을 일부러 공개해 보니, 다시 비공개로 바뀌었다는 알림이 왔습니다.
+    figs:
+      - pic: aws-s3
+        tab: 구성도
+        cap: S3 공개 설정 탐지와 알림 구성도
+      - pic: aws-config
+        tab: AWS Config
+        alt: 규칙을 어긴 버킷 1개가 표시된 AWS Config 화면
+        cap: 공개된 버킷 1개가 비준수로 표시된 AWS Config 화면
+      - pic: alert-s3
+        tab: Discord 알림
+        alt: 퍼블릭 액세스 차단과 버킷 정책 제거가 끝났다는 Discord 알림
+        cap: 버킷을 비공개로 변경한 뒤 받은 Discord 알림
+  - title: 로그 그룹 삭제·변경 탐지
+    sum: DeleteLogGroup 등 이벤트 6개 탐지
+    link: https://dont-do-that-aws.gitbook.io/introduction/detection-and-alert-scenarios/undefined-1
+    parts:
+      - k: 위협
+        v: 공격자가 흔적을 지우려고 로그 그룹을 삭제하거나 보존 기간을 줄이면, 사고가 나도 원인을 찾기 어려워집니다.
+      - k: 탐지
+        v: 로그 그룹을 삭제하거나 보존 기간, 구독 필터, 리소스 정책을 변경하면 CloudTrail에 이벤트가 남습니다. 이 이벤트 6개를 EventBridge 규칙에 넣었습니다.
+      - k: 대응
+        v: 이벤트가 잡히면 SNS가 이메일을 보내고, Lambda가 이벤트 이름과 로그 그룹 이름을 Discord로 보냅니다.
+      - k: 검증
+        v: 테스트용 로그 그룹(test)을 직접 삭제하자, 이벤트 이름이 DeleteLogGroup으로 적힌 알림이 왔습니다.
+    figs:
+      - pic: aws-log
+        tab: 구성도
+        cap: 로그 그룹 삭제와 변경 탐지 구성도
+      - pic: event-log
+        view: [0, 0, 486, 320]
+        tab: EventBridge 규칙
+        alt: DeleteLogGroup, PutRetentionPolicy 등 이벤트 이름 6개가 적힌 EventBridge 이벤트 패턴
+        cap: 이벤트 6개를 넣은 EventBridge 규칙
+      - pic: alert-log
+        tab: Discord 알림
+        alt: 이벤트 이름 DeleteLogGroup이 적힌 Discord 알림
+        cap: 로그 그룹을 삭제한 뒤 받은 Discord 알림
+  - title: IAM 사용자 생성·삭제 탐지
+    sum: CreateUser, DeleteUser 이벤트 탐지
+    link: https://dont-do-that-aws.gitbook.io/introduction/detection-and-alert-scenarios/iam-user
+    parts:
+      - k: 위협
+        v: 공격자가 콘솔 접근을 유지하려고 새 IAM 사용자를 만들 수 있습니다. 사용한 계정을 삭제해 흔적을 감추는 경우도 있습니다.
+      - k: 탐지
+        v: 다른 시나리오는 서울 리전에 만들었지만, **IAM 이벤트는 버지니아(us-east-1) 리전에** 남습니다. 그래서 CreateUser와 DeleteUser를 찾는 규칙은 이 리전에 따로 만들었습니다.
+      - k: 대응
+        v: 이메일과 Discord로 이벤트 이름, 사용자, IP, 시간을 보냅니다. 새 직원의 계정일 수도 있어 변경 이력을 보고 판단합니다.
+      - k: 검증
+        v: 테스트 계정을 만들었다가 지웠더니 생성 알림과 삭제 알림이 차례로 왔습니다.
+    figs:
+      - pic: aws-iam
+        tab: 구성도
+        cap: IAM 사용자 생성과 삭제 탐지 구성도
+      - pic: event-iam
+        view: [0, 0, 454, 191]
+        tab: EventBridge 규칙
+        alt: 이벤트 이름 CreateUser와 DeleteUser가 적힌 EventBridge 이벤트 패턴
+        cap: CreateUser와 DeleteUser를 찾는 EventBridge 규칙
+      - pic: alert-iam
+        tab: Discord 알림
+        alt: 이벤트 이름 CreateUser와 DeleteUser가 차례로 적힌 Discord 알림 두 개
+        cap: 계정을 만들고 삭제한 뒤 받은 Discord 알림
+  - title: AMI 외부 공개·공유 탐지
+    sum: ModifyImageAttribute 이벤트 탐지
+    link: https://dont-do-that-aws.gitbook.io/introduction/detection-and-alert-scenarios/ami
+    parts:
+      - k: 위협
+        v: 서버의 설정과 데이터가 그대로 들어 있는 AMI를 외부에 공개하거나 다른 계정에 공유하면 내부 정보가 유출될 수 있습니다.
+      - k: 탐지
+        v: AMI 속성을 변경하면 ModifyImageAttribute 이벤트가 남습니다. 그중 시작 권한(launchPermission)이 변경된 경우만 필터링했습니다.
+      - k: 대응
+        v: 전체 공개인지 특정 계정에 공유한 것인지 구분해 **노출 대상을 알림에 표시**했습니다.
+      - k: 검증
+        v: 테스트용 AMI를 전체 공개와 계정 공유로 한 번씩 바꿔 보니, 노출 대상이 Public과 계정 ID로 다르게 표시됐습니다.
+    figs:
+      - pic: aws-ami
+        tab: 구성도
+        cap: AMI 공개와 공유 탐지 구성도
+      - file: EventBridge 이벤트 패턴
+        tab: EventBridge 규칙
+        lang: json
+        code: |
+          {
+            "source": ["aws.ec2"],
+            "detail-type": ["AWS API Call via CloudTrail"],
+            "detail": {
+              "eventName": ["ModifyImageAttribute"],
+              "requestParameters": {
+                "attributeType": ["launchPermission"]
+              }
+            }
+          }
+        cap: 시작 권한이 변경된 경우만 찾는 EventBridge 규칙
+      - pic: alert-ami
+        tab: Discord 알림
+        alt: 노출 대상이 Public으로 적힌 Discord 알림
+        cap: AMI를 전체 공개로 변경한 뒤와 다른 계정에 공유한 뒤 받은 Discord 알림
+      - pic: alert-ami-share
+        tab: Discord 알림
+        alt: 노출 대상이 계정 ID로 적힌 Discord 알림
+
+fixes:
+  - title: Webhook 헤더 누락
+    problem: SIEM(Sumo Logic)은 공격을 탐지했는데 Discord 알림이 오지 않았고, 뒤에 연결한 자동 차단도 실행되지 않았습니다.
+    cause: 요청이 지나가는 구간을 하나씩 확인해 보니 Webhook에 Content-Type 헤더가 빠져 있었습니다. API Gateway는 이 헤더를 보고 본문이 JSON인지 판단합니다.
+    solve: 'SIEM(Sumo Logic)의 Webhook 설정에 `Content-Type: application/json` 헤더를 추가했습니다.'
+    result: API Gateway, Lambda, Step Functions가 차례로 실행됐고 Discord 알림도 들어왔습니다.
+    figs:
+      - pic: webhook-header
+        view: [0, 372, 1122, 686]
+        tab: Sumo Logic
+        alt: Custom Headers 칸에 Content-Type을 넣은 Webhook 설정 화면
+        cap: Content-Type 헤더를 추가한 Webhook 설정 화면
+  - title: Webhook Payload 변수명 오류
+    problem: Discord 알림에 공격 IP와 횟수 대신 `{{ip}}`, `{{_count}}` 같은 변수 이름이 그대로 나왔습니다.
+    cause: 변수 이름을 임의로 적은 것이 문제였습니다. SIEM(Sumo Logic)에서는 `{{ResultsJson.필드명}}` 형식으로 써야 쿼리 결과의 값이 들어갑니다.
+    solve: 쿼리 결과에 나오는 필드명을 확인하고 변수를 `ResultsJson.ruleId`, `ResultsJson.clientIp`, `ResultsJson.hits`로 수정했습니다.
+    result: 탐지 규칙과 공격 IP, 횟수가 실제 값으로 나왔고, N/A로 나오던 국가와 신고 이력도 채워졌습니다.
+    figs:
+      - pic: aws-payload
+        tab: Payload 설정
+        alt: ResultsJson 변수로 고친 Webhook Payload 설정 화면
+        cap: 변수 이름을 고친 Webhook Payload 설정 화면
+      - pic: alert-before
+        tab: 수정 전 알림
+        alt: 공격 IP 자리에 변수 이름이 그대로 나온 알림
+        cap: 수정 전. 변수 이름이 그대로 나와 IP 정보도 조회되지 않았습니다.
+      - pic: alert-after
+        tab: 수정 후 알림
+        alt: 국가와 신고 이력이 채워진 알림
+        cap: 수정 후. 공격 IP와 국가, 신고 이력이 실제 값으로 표시됐습니다.
+
+end:
+  - k: 성과
+    v: 공격이 탐지되면 IP를 차단하고, 평판을 조회해 Discord로 알리는 과정이 **자동으로 실행**됩니다. 보안 입문자도 같은 환경을 만들어 볼 수 있도록 구축 과정을 GitBook 워크북으로 정리해 Discord에 공유했습니다. 주요 인프라는 Terraform 코드로 작성해 같은 실습 환경을 반복해서 배포할 수 있습니다.
+  - k: 이해한 점
+    v: WAF부터 SIEM(Sumo Logic), Lambda까지 이어져 있어 헤더 하나만 빠져도 뒤의 차단과 알림이 모두 멈췄습니다. 서비스를 연결할 때는 주고받는 데이터 형식부터 맞춰야 한다는 것을 알게 됐습니다.
+  - k: 배운 점
+    v: 공격 IP를 확인해 차단 목록에 넣는 일은 공격이 올 때마다 반복됩니다. 공격을 빨리 인지하고 반복되는 대응을 자동화하는 것이 서비스를 안정적으로 운영하는 데 중요하다는 것을 배웠습니다.
+endfigs:
+  - pic: ipset
+    alt: 차단 목록에 자동으로 등록된 IP 5개
+    cap: 자동으로 등록된 차단 IP
